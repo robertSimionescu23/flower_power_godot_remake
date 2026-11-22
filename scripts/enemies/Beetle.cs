@@ -6,9 +6,7 @@ public partial class Beetle : Enemy
 
     public RayCast2D GroundCheck;
     public RayCast2D WallCheck;
-    public Timer KnockBackTimer;
-    [Export]
-    private float _knockBackStrength = 400f;
+    private CollisionShape2D _hurtBox;
 
     public override void _Ready()
     {
@@ -16,9 +14,13 @@ public partial class Beetle : Enemy
         GroundCheck     = GetNode<RayCast2D>("GroundCheck");
         WallCheck       = GetNode<RayCast2D>("WallCheck");
         KnockBackTimer  = GetNode<Timer>("KnockBackTimer");
+        RagDollTimer  = GetNode<Timer>("RagDollTimer");
+        _hurtBox        = GetNode<CollisionShape2D>("HurtBox");
+
+        RagDollTimer.Timeout += RagDollTimerTimeout;
     }
 
-    public void ChangeDirection()
+    public virtual void ChangeDirection()
     {
         Direction = -Direction;
 
@@ -27,17 +29,25 @@ public partial class Beetle : Enemy
         Scale = scale;
     }
 
-    public Vector2 Move(){
-        Vector2 velocity = Velocity;
-
-        velocity.Y = Mathf.Clamp(velocity.Y, -400f, 400f);
+    public virtual Vector2 Move(){
 
         var canGo = GroundCheck.IsColliding() && IsOnFloor() && !WallCheck.IsColliding();
 
-        if(canGo)
-            velocity.X = Speed * Direction;
-        else
+        if(IsAlive && canGo)
+            return new Vector2(Speed * Direction, Velocity.Y);
+        if(IsAlive && !canGo)
             ChangeDirection();
+        if(!IsAlive && IsOnFloor() && KnockBackTimer.IsStopped()) //Velocity after being hit is imposed in the GetHit function
+            return new Vector2(0,0);
+        return Velocity;
+    }
+
+    public virtual Vector2 HandleGravity(double delta)
+    {
+        Vector2 velocity = Velocity;
+
+        velocity.Y = Mathf.Clamp(velocity.Y, -400f, 400f);
+        velocity += GetGravity() * (float)delta;
 
         return velocity;
     }
@@ -45,33 +55,15 @@ public partial class Beetle : Enemy
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
-        if(IsAlive)
-            Velocity = Move();
 
-        else {
-            if(IsOnFloor() && KnockBackTimer.IsStopped())
-                Velocity = new Vector2(0,0);
-        }
-
-        Velocity  += GetGravity() * (float)delta;
+        Velocity = Move();
+        Velocity = HandleGravity(delta);
     }
 
-    public override void GetHit()
+    public void RagDollTimerTimeout()
     {
-        if(IsAlive){
-            IsAlive = false;
-            //TODO: Impelemnt animation
-            var distanceToPlayer = Player.GlobalPosition - GlobalPosition;
-            var directionToPlayer = distanceToPlayer.Normalized();
-
-            KnockBackTimer.Start();
-
-            Vector2 knockBackDirection = new Vector2(0.5f, -0.5f);
-
-            if (directionToPlayer.X > 0)
-                knockBackDirection.X = -0.5f;
-
-            Velocity  =  knockBackDirection * _knockBackStrength;
-        }
+        QueueFree();
     }
+
+
 }
