@@ -5,6 +5,8 @@ public partial class Main : Node2D
 {
     [Export]
     public PackedScene startLevel;
+    [Export]
+    public HealthBar HealthBar;
     public BaseLevel   CurrLevelInstance;
     public GameCamera ActiveCamera;
     public Player Player;
@@ -15,6 +17,9 @@ public partial class Main : Node2D
         Player = GetNode<Player>("Player");
 
         ChangeCurrentLevel(startLevel);
+
+        HealthBar.SetHearts(Player.MaxHealth);
+        Player.HealthBar = HealthBar;
     }
 
     private void ChangeCurrentLevel(PackedScene currLevel)

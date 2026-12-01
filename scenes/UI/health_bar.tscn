@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c4jb72vbcpfhc"]
+
+[ext_resource type="Script" uid="uid://dhmj86aa60hjj" path="res://scenes/UI/HealthBar.cs" id="1_00uoy"]
+[ext_resource type="PackedScene" uid="uid://dnf3nq13mx27o" path="res://scenes/UI/health_point.tscn" id="1_lpjn6"]
+
+[node name="HealthBar" type="HBoxContainer" unique_id=42087090]
+offset_right = 98.0
+offset_bottom = 30.0
+theme_override_constants/separation = 5
+script = ExtResource("1_00uoy")
+HeartPanel = ExtResource("1_lpjn6")

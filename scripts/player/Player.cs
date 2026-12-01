@@ -24,11 +24,13 @@ public partial class Player : CharacterBody2D
     public float GroundPoundStrength = 800;
     [Export]
     private float _knockBackStrength = 400f;
-
-    private int health = 3;
+    [Export]
+    public int MaxHealth = 3;
+    public int CurrHealth;
 
     public PlayerFsm MovementFSM;
 
+    public HealthBar HealthBar;
 
     public int Direction;
 
@@ -73,6 +75,8 @@ public partial class Player : CharacterBody2D
         HurtBox                 = GetNode<Area2D>("HurtBox");
 
         MovementFSM = GetNode<PlayerFsm>("PlayerFsm");
+
+        CurrHealth = MaxHealth;
     }
 
     //If hit by enemy(collision with enemy hurtbox while attack is not up), get knocked back and recover once on the ground TODO: Play a animation and a small delay while
@@ -106,9 +110,11 @@ public partial class Player : CharacterBody2D
             var knockBackVelocity = _knockBackStrength * knockBackDirection;
             Velocity = knockBackVelocity;
 
-            health -= 1;
+            CurrHealth -= 1;
 
-            if(health <= 0)
+            HealthBar.UpdateHearts(CurrHealth);
+
+            if(CurrHealth <= 0)
                 Respawn();
         }
     }
@@ -137,7 +143,8 @@ public partial class Player : CharacterBody2D
         Visible = false;
         GlobalPosition = LastCheckPoint;
         Visible = true;
-        health = 3;
+        CurrHealth = MaxHealth;
+        HealthBar.ResetHearts();
         Velocity = new Vector2(0,0);
     }
 

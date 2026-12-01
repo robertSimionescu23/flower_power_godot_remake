@@ -3,13 +3,13 @@ using Godot;
 public partial class VerticalBeetle: Beetle
 {
     [Export]
-    private bool _facingRight = true;
+    private bool _topOnRight = true;
     private Vector2 localGravity = new Vector2(-1f, 0f);
 
     public override void _Ready()
     {
         base._Ready();
-        if (!_facingRight){
+        if (!_topOnRight){
             Vector2 scale = Scale;
             scale.X = -scale.X;
             Scale = scale;
@@ -22,7 +22,6 @@ public partial class VerticalBeetle: Beetle
     {
         Direction = -Direction;
         Scale = new Vector2(Scale.X, -Scale.Y);
-
     }
 
     public override Vector2 Move()
@@ -47,4 +46,18 @@ public partial class VerticalBeetle: Beetle
 
         return velocity;
     }
+
+    public override  Vector2 CalcKnockBackDirection()
+    {
+        var xDirection = _topOnRight? 0.5f : -0.5f;
+
+        Vector2 knockBackDirection = new Vector2(xDirection, -0.5f);
+
+        // var distanceToPlayer  = Player.GlobalPosition - GlobalPosition;
+        // var directionToPlayer = distanceToPlayer.Normalized();
+
+
+        return knockBackDirection;
+    }
+
 }

@@ -16,9 +16,20 @@ public partial class BaseLevel: Node2D
     public override void _Ready()
     {
         Area2D finish = GetNode<Area2D>("Finish");
-        StartLocation = GetNode<Area2D>("Start").GlobalPosition;
-        FinsihLocation   = finish.GlobalPosition;
-        finish.BodyEntered += OnFinishBodyEntered;
+        Area2D start  = GetNode<Area2D>("Start");
+
+        if (finish == null)
+            GD.PushError(GetType().Name + ": No finish point defined");
+        else {
+            FinsihLocation   = finish.GlobalPosition;
+            finish.BodyEntered += OnFinishBodyEntered;
+        }
+
+        if (start == null)
+            GD.PushError(GetType().Name + ": No start point defined");
+        else {
+            StartLocation   = start.GlobalPosition;
+        }
 
         if (NextLevel == null)
             GD.PushError(GetType().Name + ": No Next Level defined");
