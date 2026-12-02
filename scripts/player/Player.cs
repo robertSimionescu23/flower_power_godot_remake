@@ -6,8 +6,6 @@ public partial class Player : CharacterBody2D
     //TODO: clean up some attributes here
     private AnimatedSprite2D AnimatedSprite;
 
-    private Color OriginalModulate;
-
     [Export]
     public float Speed = 300.0f;
     [Export]
@@ -51,6 +49,7 @@ public partial class Player : CharacterBody2D
     public bool isHit   = false;
     public bool isInvincible = false;
     public bool isAttacking  = false;
+    public bool isDead       = false;
 
     public Timer KnockBackTimer;
     public Timer GraceTimer;
@@ -58,11 +57,14 @@ public partial class Player : CharacterBody2D
 
     public Vector2 LastCheckPoint;
 
+    private AnimationPlayer HurtEffectPlayer;
 
+    //TODO: Revamp animations (maybe use a animation tree)
     public override void _Ready(){
         AnimatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
         AnimatedSprite.Play();
-        OriginalModulate = AnimatedSprite.Modulate;
+        HurtEffectPlayer = GetNode<AnimationPlayer>("HurtEffectPlayer");
+        HurtEffectPlayer.Play("RESET");
 
         AttackHitBox      = GetNode<Area2D>("AttackHitBox");
         GroundPoundRay  = GetNode<RayCast2D>("RayCast2D");
@@ -79,20 +81,11 @@ public partial class Player : CharacterBody2D
         CurrHealth = MaxHealth;
     }
 
-    //If hit by enemy(collision with enemy hurtbox while attack is not up), get knocked back and recover once on the ground TODO: Play a animation and a small delay while
+    //If hit by enemy(collision with enemy hurtbox while attack is not up), get knocked back and recover once on the ground
     public void GetDamaged(Vector2 damageDirection)
     {
         if(!isInvincible){
-            CanMove      = false;
             isHit        = true;
-            isInvincible = true;
-
-            //Give player a color tint while damaged
-            var damagedColor = AnimatedSprite.Modulate;
-            damagedColor.A = 0.5f;
-            damagedColor.R = 125f;
-
-            AnimatedSprite.Modulate = damagedColor;
 
             KnockBackTimer.Start();
 
@@ -112,17 +105,25 @@ public partial class Player : CharacterBody2D
 
             CurrHealth -= 1;
 
+            if(CurrHealth > 0){
+                HurtEffectPlayer.Play("HurtBlink");
+                isInvincible = true;
+                CanMove      = false;
+            }
+
             HealthBar.UpdateHearts(CurrHealth);
 
             if(CurrHealth <= 0)
-                Respawn();
+            {
+                isDead = true;
+                // Respawn(); TODO: Look into doing this AFTER the death animation
+            }
         }
     }
 
 
     public void OnHurtBoxEntered(Node2D body)
     {
-        // GD.Print("HIT!");
         var attackedDirection =  GlobalPosition - body.GlobalPosition;
         if (body is TileMapLayer)
             GetDamaged(new Vector2(-Velocity.X, -Velocity.Y));
@@ -139,11 +140,10 @@ public partial class Player : CharacterBody2D
 
     public void Respawn()
     {
-        GD.Print("DEAD!");
-        Visible = false;
+        isDead      = false;
+        CurrHealth  = MaxHealth;
         GlobalPosition = LastCheckPoint;
-        Visible = true;
-        CurrHealth = MaxHealth;
+
         HealthBar.ResetHearts();
         Velocity = new Vector2(0,0);
     }
@@ -168,7 +168,7 @@ public partial class Player : CharacterBody2D
 
     public void GraceTimerTimeout()
     {
-        AnimatedSprite.Modulate = OriginalModulate;
+        HurtEffectPlayer.Play("RESET");
         isInvincible = false;
     }
 

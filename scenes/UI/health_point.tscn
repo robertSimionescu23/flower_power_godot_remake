@@ -1,15 +1,14 @@
 [gd_scene format=3 uid="uid://dnf3nq13mx27o"]
 
-[ext_resource type="Texture2D" uid="uid://dcjgsh688k15a" path="res://graphics/player/health_sprite_sheet.png" id="1_yjm7v"]
+[ext_resource type="Texture2D" uid="uid://bd5dopgrsu7pw" path="res://graphics/player/health_sprite_alternative_16px.png" id="1_yjm7v"]
 
 [node name="HealthPoint" type="Panel" unique_id=298456057]
 self_modulate = Color(1, 1, 1, 0)
-custom_minimum_size = Vector2(30, 30)
-offset_right = 30.0
-offset_bottom = 30.0
+custom_minimum_size = Vector2(16, 16)
+offset_right = 16.0
+offset_bottom = 16.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=802869937]
-position = Vector2(-1, -1)
 texture = ExtResource("1_yjm7v")
 centered = false
 hframes = 2

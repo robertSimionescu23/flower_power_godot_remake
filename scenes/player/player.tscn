@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ryeekdqvwsxx"]
 
 [ext_resource type="Script" uid="uid://drilnkwiw4vsx" path="res://scripts/player/Player.cs" id="1_p47bc"]
+[ext_resource type="Texture2D" uid="uid://fpprrah0f5yv" path="res://graphics/player/dead.png" id="2_kvlxm"]
 [ext_resource type="Texture2D" uid="uid://dwcunltpiexvx" path="res://graphics/player/fall.png" id="2_p47bc"]
 [ext_resource type="Texture2D" uid="uid://by2y4og2ippk4" path="res://graphics/player/run+idle.png" id="3_gmlin"]
 [ext_resource type="Texture2D" uid="uid://dji87vegepupa" path="res://graphics/player/jump.png" id="3_lvxji"]
@@ -16,6 +17,7 @@
 [ext_resource type="Script" uid="uid://uxt6anpc8wc5" path="res://scripts/player/movementFSM/states/CeillingClimbing.cs" id="13_gx1jg"]
 [ext_resource type="Script" uid="uid://rc5eb2kbj7nk" path="res://scripts/player/movementFSM/states/GroundPound.cs" id="14_ugbui"]
 [ext_resource type="Script" uid="uid://cvuamb7h1kssn" path="res://scripts/player/movementFSM/states/WallJumping.cs" id="15_fcs02"]
+[ext_resource type="Script" uid="uid://bpw2gwfsuf31h" path="res://scripts/player/movementFSM/states/Dead.cs" id="18_uf5tr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_38sbo"]
 size = Vector2(18, 34)
@@ -57,6 +59,14 @@ region = Rect2(18, 0, 18, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_5vmv2"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_kvlxm")
+}],
+"loop": 1,
+"name": &"dead",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qek5x")
@@ -111,6 +121,44 @@ size = Vector2(25, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wv5fr"]
 size = Vector2(17, 32)
 
+[sub_resource type="Animation" id="Animation_myrg7"]
+resource_name = "HurtBlink"
+length = 0.39999999999999997
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D/ColorRect:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.60371995, 0.035659894, 2.8878452e-07, 0.5019608), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_kvlxm"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D/ColorRect:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.89, 0, 0.103833444, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_uf5tr"]
+_data = {
+&"HurtBlink": SubResource("Animation_myrg7"),
+&"RESET": SubResource("Animation_kvlxm")
+}
+
 [node name="Player" type="CharacterBody2D" unique_id=1970844428 groups=["Player"]]
 collision_layer = 2
 collision_mask = 9
@@ -131,8 +179,16 @@ shape = SubResource("RectangleShape2D_5vmv2")
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=332126038]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1362058575]
+clip_children = 2
 sprite_frames = SubResource("SpriteFrames_5vmv2")
-animation = &"moving"
+animation = &"idle"
+
+[node name="ColorRect" type="ColorRect" parent="AnimatedSprite2D" unique_id=1863798514]
+offset_left = -18.0
+offset_top = -19.0
+offset_right = 22.0
+offset_bottom = 21.0
+color = Color(0.89, 0, 0.103833444, 0)
 
 [node name="Timers" type="Node" parent="." unique_id=1149763760]
 
@@ -243,6 +299,16 @@ metadata/_custom_type_script = "uid://rc5eb2kbj7nk"
 script = ExtResource("15_fcs02")
 metadata/_custom_type_script = "uid://cvuamb7h1kssn"
 
+[node name="Dead" type="Node" parent="PlayerFsm" unique_id=676724267]
+script = ExtResource("18_uf5tr")
+metadata/_custom_type_script = "uid://bpw2gwfsuf31h"
+
+[node name="DeathDuration" type="Timer" parent="PlayerFsm/Dead" unique_id=343272344]
+one_shot = true
+
+[node name="HurtEffectPlayer" type="AnimationPlayer" parent="." unique_id=614514941]
+libraries/ = SubResource("AnimationLibrary_uf5tr")
+
 [connection signal="body_entered" from="HurtBox" to="." method="OnHurtBoxEntered"]
 [connection signal="timeout" from="Timers/KnockBackTimer" to="." method="OnKnockBackTimerTimeout"]
 [connection signal="timeout" from="Timers/AttackBufferTimer" to="." method="OnAttackBufferTimeout"]
@@ -251,3 +317,4 @@ metadata/_custom_type_script = "uid://cvuamb7h1kssn"
 [connection signal="timeout" from="PlayerFsm/Falling/JumpBufferTimer" to="." method="OnJumpBufferTimeout"]
 [connection signal="timeout" from="PlayerFsm/Falling/FreeFallingTimer" to="PlayerFsm/Falling" method="OnFreeFallingTimerTimeout"]
 [connection signal="timeout" from="PlayerFsm/Dashing/DashDurationTimer" to="PlayerFsm/Dashing" method="OnDashDurationTimeout"]
+[connection signal="timeout" from="PlayerFsm/Dead/DeathDuration" to="PlayerFsm/Dead" method="OnDeathDurationTimeout"]

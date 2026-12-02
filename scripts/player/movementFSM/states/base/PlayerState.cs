@@ -60,8 +60,9 @@ public  partial class PlayerState: Node{
 
     public virtual void Update(double delta)
     {
-        //If the player is immobilezed, change state to idle TODO: Decide if a new state is needed for this
-        if(!Player.CanMove)
+        if(Player.isDead)
+            EmitSignal(SignalName.Transitioned, this, "dead");
+        else if(!Player.CanMove)
             EmitSignal(SignalName.Transitioned, this, "idle");
 
         Player.MoveAndSlide();
