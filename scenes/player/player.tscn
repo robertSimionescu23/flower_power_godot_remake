@@ -123,7 +123,7 @@ size = Vector2(17, 32)
 
 [sub_resource type="Animation" id="Animation_myrg7"]
 resource_name = "HurtBlink"
-length = 0.39999999999999997
+length = 0.4
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -192,6 +192,9 @@ color = Color(0.89, 0, 0.103833444, 0)
 
 [node name="Timers" type="Node" parent="." unique_id=1149763760]
 
+[node name="WalkInTimer" type="Timer" parent="Timers" unique_id=1166174867]
+one_shot = true
+
 [node name="KnockBackTimer" type="Timer" parent="Timers" unique_id=202202909]
 wait_time = 0.1
 one_shot = true
@@ -251,8 +254,9 @@ metadata/_custom_type_script = "uid://nsabphpnk0j8"
 script = ExtResource("7_0owmy")
 metadata/_custom_type_script = "uid://dudnoht825vg4"
 
-[node name="Moving" type="Node" parent="PlayerFsm" unique_id=175542971]
+[node name="Moving" type="Node" parent="PlayerFsm" unique_id=175542971 node_paths=PackedStringArray("WalkInTimer")]
 script = ExtResource("8_qek5x")
+WalkInTimer = NodePath("../../Timers/WalkInTimer")
 metadata/_custom_type_script = "uid://ctau5codu5u4i"
 
 [node name="Jumping" type="Node" parent="PlayerFsm" unique_id=2036193412]
@@ -310,6 +314,7 @@ one_shot = true
 libraries/ = SubResource("AnimationLibrary_uf5tr")
 
 [connection signal="body_entered" from="HurtBox" to="." method="OnHurtBoxEntered"]
+[connection signal="timeout" from="Timers/WalkInTimer" to="PlayerFsm/Moving" method="WalkInTimerTimeout"]
 [connection signal="timeout" from="Timers/KnockBackTimer" to="." method="OnKnockBackTimerTimeout"]
 [connection signal="timeout" from="Timers/AttackBufferTimer" to="." method="OnAttackBufferTimeout"]
 [connection signal="timeout" from="Timers/GraceTimer" to="." method="GraceTimerTimeout"]

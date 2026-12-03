@@ -8,7 +8,6 @@ public  partial class PlayerState: Node{
     [Signal]
     public delegate void TransitionedEventHandler(PlayerState stateCalling, string newStateName);
 
-    [Export]
     public Player Player ;
 
     public string LowerCaseName;
