@@ -7,6 +7,8 @@ public partial class Moving : PlayerState
     public bool Intrerrupt;
     [Export]
     public Timer WalkInTimer;
+    [Export]
+    public Timer WalkOutTimer;
 
     public override void Update(double delta)
     {
@@ -27,15 +29,23 @@ public partial class Moving : PlayerState
         base.Update(delta);
     }
 
-    public void WalkInLevel(int walkDirection)
+    public void WalkInLevel(int walkInDirection)
     {
         Intrerrupt = true;
         WalkInTimer.Start();
 
-        Player.Velocity = new Vector2(walkDirection * Player.Speed, 0f);
+        Player.Velocity = new Vector2(walkInDirection * Player.Speed, 0f);
     }
 
-    public void WalkInTimerTimeout()
+    public void WalkOutLevel(int walkInDirection)
+    {
+        Intrerrupt = true;
+        WalkOutTimer.Start();
+
+        Player.Velocity = new Vector2(walkInDirection * Player.Speed, 0f);
+    }
+
+    public void WalkTimerTimeout()
     {
         Intrerrupt = false;
         Player.Velocity = new Vector2(0f, 0f);

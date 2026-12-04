@@ -193,6 +193,7 @@ color = Color(0.89, 0, 0.103833444, 0)
 [node name="Timers" type="Node" parent="." unique_id=1149763760]
 
 [node name="WalkInTimer" type="Timer" parent="Timers" unique_id=1166174867]
+wait_time = 0.3
 one_shot = true
 
 [node name="KnockBackTimer" type="Timer" parent="Timers" unique_id=202202909]
@@ -209,6 +210,10 @@ one_shot = true
 
 [node name="GraceTimer" type="Timer" parent="Timers" unique_id=1817801745]
 wait_time = 0.5
+one_shot = true
+
+[node name="WalkOutTimer" type="Timer" parent="Timers" unique_id=563174003]
+wait_time = 0.2
 one_shot = true
 
 [node name="AttackHitBox" type="Area2D" parent="." unique_id=1844897492]
@@ -254,9 +259,10 @@ metadata/_custom_type_script = "uid://nsabphpnk0j8"
 script = ExtResource("7_0owmy")
 metadata/_custom_type_script = "uid://dudnoht825vg4"
 
-[node name="Moving" type="Node" parent="PlayerFsm" unique_id=175542971 node_paths=PackedStringArray("WalkInTimer")]
+[node name="Moving" type="Node" parent="PlayerFsm" unique_id=175542971 node_paths=PackedStringArray("WalkInTimer", "WalkOutTimer")]
 script = ExtResource("8_qek5x")
 WalkInTimer = NodePath("../../Timers/WalkInTimer")
+WalkOutTimer = NodePath("../../Timers/WalkOutTimer")
 metadata/_custom_type_script = "uid://ctau5codu5u4i"
 
 [node name="Jumping" type="Node" parent="PlayerFsm" unique_id=2036193412]
@@ -314,10 +320,11 @@ one_shot = true
 libraries/ = SubResource("AnimationLibrary_uf5tr")
 
 [connection signal="body_entered" from="HurtBox" to="." method="OnHurtBoxEntered"]
-[connection signal="timeout" from="Timers/WalkInTimer" to="PlayerFsm/Moving" method="WalkInTimerTimeout"]
+[connection signal="timeout" from="Timers/WalkInTimer" to="PlayerFsm/Moving" method="WalkTimerTimeout"]
 [connection signal="timeout" from="Timers/KnockBackTimer" to="." method="OnKnockBackTimerTimeout"]
 [connection signal="timeout" from="Timers/AttackBufferTimer" to="." method="OnAttackBufferTimeout"]
 [connection signal="timeout" from="Timers/GraceTimer" to="." method="GraceTimerTimeout"]
+[connection signal="timeout" from="Timers/WalkOutTimer" to="PlayerFsm/Moving" method="WalkTimerTimeout"]
 [connection signal="body_entered" from="AttackHitBox" to="." method="OnAttackShapeEntered"]
 [connection signal="timeout" from="PlayerFsm/Falling/JumpBufferTimer" to="." method="OnJumpBufferTimeout"]
 [connection signal="timeout" from="PlayerFsm/Falling/FreeFallingTimer" to="PlayerFsm/Falling" method="OnFreeFallingTimerTimeout"]

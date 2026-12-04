@@ -4,27 +4,35 @@ using System;
 public partial class LevelExit : Area2D
 {
     [Export]
-    public PackedScene NextLevel;
+    public int LevelChangeValue;
     [Export]
     public Vector2 NewLocation;
     [Export]
     public bool isEnabled = false;
     public Main Main;
+    public Player Player;
     [Export]
     public int WalkInDirection = 1;
 
     public Timer WalkInTimer;
+    public Timer WalkOutTimer;
 
     [Signal]
-    public delegate void LevelChangedEventHandler(PackedScene NextLevel, Vector2 NewPosition, int WalkInDirection);
+    public delegate void LevelChangedEventHandler(int LevelChangeValue, Vector2 NewPosition, int WalkInDirection);
 
     public override void _Ready()
     {
         Main = GetTree().GetFirstNodeInGroup("Main") as Main;
+
         WalkInTimer = Main.Player.GetNode<Timer>("./Timers/WalkInTimer");
         WalkInTimer.Timeout += WalkInTimerTimeout;
 
-        if (NextLevel is null){
+        WalkOutTimer = Main.Player.GetNode<Timer>("./Timers/WalkOutTimer");
+        WalkOutTimer.Timeout += WalkOutTimerTimeout;
+
+        Player = GetTree().GetFirstNodeInGroup("Player") as Player;
+
+        if (LevelChangeValue == 0){
             GD.PushError("Exit " + Name + " has no next level assigned");
             return;
         }
@@ -41,11 +49,18 @@ public partial class LevelExit : Area2D
         isEnabled = true;
     }
 
+    public void WalkOutTimerTimeout()
+    {
+        EmitSignal(SignalName.LevelChanged, LevelChangeValue, NewLocation, WalkInDirection);
+    }
+
     public void OnBodyEntered(Node2D body)
     {
-        if(body is CharacterBody2D && NextLevel != null && isEnabled){
-            GD.Print("Level Change");
-            EmitSignal(SignalName.LevelChanged, NextLevel, NewLocation, WalkInDirection);
+        if(body.IsInGroup("Player") && LevelChangeValue != 0 && isEnabled){
+            WalkInTimer.Start();
+            Player.State.EmitSignal(PlayerState.SignalName.Transitioned, Player.State, "moving");
+            Moving MovementState = Player.State as Moving;
+            MovementState.WalkOutLevel(-WalkInDirection);
         }
     }
 }

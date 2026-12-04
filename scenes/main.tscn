@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ryeekdqvwsxx" path="res://scenes/player/player.tscn" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://cmbcp0jr6step" path="res://scripts/main/Main.cs" id="1_sugp2"]
-[ext_resource type="PackedScene" uid="uid://duftcy5kr3qr7" path="res://scenes/levels/level1/Level1.tscn" id="2_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://duftcy5kr3qr7" path="res://scenes/levels/Level1.tscn" id="2_jyhfs"]
 [ext_resource type="Script" uid="uid://c0wpe3ks1iuuy" path="res://scripts/camera/GameCamera.cs" id="2_sugp2"]
 [ext_resource type="PackedScene" uid="uid://c4jb72vbcpfhc" path="res://scenes/UI/health_bar.tscn" id="5_tbgi4"]
 

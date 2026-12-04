@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c7i27gare82b0"]
 
-[ext_resource type="Script" uid="uid://chcpa4pqd3wi8" path="res://scenes/levels/LevelExit.cs" id="1_lsahi"]
+[ext_resource type="Script" uid="uid://dop1seo0552o0" path="res://scripts/levels/LevelExit.cs" id="1_lsahi"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_38sbo"]
-size = Vector2(10, 48)
+size = Vector2(16, 48)
 
 [node name="LevelExits" type="Area2D" unique_id=739204097]
 collision_layer = 0
@@ -12,6 +12,7 @@ script = ExtResource("1_lsahi")
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1969547241]
+position = Vector2(0, -24)
 shape = SubResource("RectangleShape2D_38sbo")
 
 [connection signal="body_entered" from="." to="." method="OnBodyEntered"]

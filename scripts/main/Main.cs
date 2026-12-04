@@ -12,24 +12,35 @@ public partial class Main : Node2D
     public BaseLevel CurrLevelInstance;
     public GameCamera ActiveCamera;
     public Player Player;
-    // Called when the node enters the scene tree for the first time.
+
+    public int currLevelNumber = 0;
+    const string LEVELBEGIN = "res://scenes/levels/Level";
     public override void _Ready()
     {
         ActiveCamera = GetNode<GameCamera>("Camera2D");
         Player = GetNode<Player>("Player");
 
-        ChangeCurrentLevel(startLevel, FirstPosition, 1);
+        ChangeCurrentLevel(1, FirstPosition, 1);
 
         HealthBar.SetHearts(Player.MaxHealth);
         Player.HealthBar = HealthBar;
     }
 
-    private void ChangeCurrentLevel(PackedScene currLevel, Vector2 NewPosition, int WalkInDirection)
+    private void ChangeCurrentLevel(int LevelChangeValue, Vector2 NewPosition, int WalkInDirection)
     {
+        //Get rid of Current Level
         CurrLevelInstance?.QueueFree();
 
-        CurrLevelInstance = currLevel.Instantiate<BaseLevel>();
+        //Change current level number based on received signal
+        var newLevelNumber = currLevelNumber + LevelChangeValue;
+        currLevelNumber = newLevelNumber;
 
+        GD.Print("Load in Level" + newLevelNumber);
+
+        //Load the level based on the current level number
+        CurrLevelInstance = ResourceLoader.Load<PackedScene>(LEVELBEGIN + newLevelNumber.ToString() + ".tscn").Instantiate<BaseLevel>();
+
+        //Use AddSibling to ensure proper position in chain
         ActiveCamera.AddSibling         (CurrLevelInstance);
         ActiveCamera.UpdateTilemapBounds(CurrLevelInstance);
 
@@ -45,10 +56,11 @@ public partial class Main : Node2D
         Player.Visible        = true;
 
         ActiveCamera.GlobalPosition   = Player.GlobalPosition;
+
     }
 
-    public void LevelChangeHandler(PackedScene currLevel, Vector2 NewPosition, int WalkInDirection)
+    public void LevelChangeHandler(int LevelChangeValue, Vector2 NewPosition, int WalkInDirection)
     {
-        CallDeferred(nameof(ChangeCurrentLevel), currLevel, NewPosition, WalkInDirection);
+        CallDeferred(nameof(ChangeCurrentLevel), LevelChangeValue, NewPosition, WalkInDirection);
     }
 }

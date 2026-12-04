@@ -7,15 +7,15 @@ public partial class BaseLevel: Node2D
 {
     private TileMapLayer _frontTileMap;
     private TileMapLayer _backTileMap;
-    private Node2D _exists;
+    private Node2D _exits;
 
     public override void _Ready()
     {
         _frontTileMap = GetNode<TileMapLayer>("ForeGroundTileMap");
         _backTileMap  = GetNode<TileMapLayer>("BackGroundTileMap");
-        _exists       = GetNode<Node2D>      ("LevelExits"       );
+        _exits       = GetNode<Node2D>      ("LevelExits"       );
 
-        if (_exists.GetChildren().ToArray().Length <= 0)
+        if (_exits.GetChildren().ToArray().Length <= 0)
             GD.PushError("Level has no next levels");
         if (_frontTileMap == null)
             GD.PushError("There is no foreground Tilemap");

@@ -6,6 +6,7 @@
 
 [node name="Level" type="Node2D" unique_id=885732913]
 script = ExtResource("1_or566")
+metadata/_edit_group_ = true
 
 [node name="BackGroundTileMap" parent="." unique_id=2015709508 instance=ExtResource("1_vxxer")]
 
