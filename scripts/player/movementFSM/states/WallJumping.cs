@@ -5,8 +5,7 @@ public partial class WallJumping: PlayerState
 {//TODO: Change so that you can move after a timer
     public override void Enter()
     {
-        Player.Velocity = new Vector2(Player.GetWallNormal().X * Player.WallJumpStrength, 0);
-        GD.Print(Player.Velocity);
+        Player.Velocity = Player.ClimbCast.GetCollisionNormal(0) * Player.WallJumpStrength;
     }
 
     public override void Update(double delta)
