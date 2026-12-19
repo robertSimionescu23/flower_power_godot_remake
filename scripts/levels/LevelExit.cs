@@ -3,6 +3,7 @@ using System;
 
 public partial class LevelExit : Area2D
 {
+    //By how much the current level changes (1 is next level, -1 is previous level)
     [Export]
     public int LevelChangeValue;
     [Export]

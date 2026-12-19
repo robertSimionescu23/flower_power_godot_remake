@@ -157,9 +157,12 @@ _data = {
 }
 
 [node name="Player" type="CharacterBody2D" unique_id=1970844428 groups=["Player"]]
+position = Vector2(-1, 0)
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1_p47bc")
+WallJumpStrength = 400.0
+WallTraversingSpeed = 400.0
 GroundPoundStrength = 1000.0
 
 [node name="ClimbCast" type="ShapeCast2D" parent="." unique_id=2039988050]
@@ -237,7 +240,6 @@ debug_color = Color(0.5585559, 0.07424391, 0, 0.41960785)
 script = ExtResource("6_0owmy")
 PlayerAnimation = NodePath("../AnimatedSprite2D")
 InitialState = NodePath("Idle")
-_stateDebug = true
 metadata/_custom_type_script = "uid://nsabphpnk0j8"
 
 [node name="Idle" type="Node" parent="PlayerFsm" unique_id=1113184528]
@@ -293,6 +295,10 @@ one_shot = true
 [node name="WallJumping" type="Node" parent="PlayerFsm" unique_id=2040113156]
 script = ExtResource("15_fcs02")
 metadata/_custom_type_script = "uid://cvuamb7h1kssn"
+
+[node name="WallJumpingTimer" type="Timer" parent="PlayerFsm/WallJumping" unique_id=1369835257]
+wait_time = 0.1
+one_shot = true
 
 [node name="Dead" type="Node" parent="PlayerFsm" unique_id=676724267]
 script = ExtResource("18_uf5tr")
