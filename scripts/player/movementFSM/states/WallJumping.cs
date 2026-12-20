@@ -19,7 +19,6 @@ public partial class WallJumping: PlayerState
 
         _jumpingDirection = normal;
 
-        GD.Print(normal + " " + Player.WallJumpStrength);
         Player.Velocity = normal * Player.WallJumpStrength;
 
         Player.MoveAndSlide();
@@ -34,16 +33,13 @@ public partial class WallJumping: PlayerState
     {
         base.Update(delta);
 
-        if(Player.IsOnFloor())
-            GD.Print("ON floor");
-
         if(!Player.GroundPoundRay.IsColliding() && Input.IsActionJustPressed("pound"))
             EmitSignal(PlayerState.SignalName.Transitioned, this, "groundpound");
 
         if(Input.IsActionJustPressed("dash"))
             EmitSignal(PlayerState.SignalName.Transitioned, this, "dashing");
 
-        if(Player.IsOnFloor())
+        if(Player.IsOnFloor() || Player.IsOnWall() || Player.IsOnCeiling())
             EmitSignal(PlayerState.SignalName.Transitioned, this, "moving");
 
         else if(Player.ClimbCast.IsColliding() && _wallJumpingTimer.IsStopped())

@@ -22,11 +22,10 @@ radius = 24.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_uf5tr"]
 radius = 8.0
-height = 34.0
+height = 32.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5vmv2"]
 radius = 6.0
-height = 34.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qek5x"]
 atlas = ExtResource("2_p47bc")
@@ -157,7 +156,6 @@ _data = {
 }
 
 [node name="Player" type="CharacterBody2D" unique_id=1970844428 groups=["Player"]]
-position = Vector2(-1, 0)
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1_p47bc")
@@ -176,10 +174,12 @@ collision_layer = 0
 collision_mask = 52
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="HurtBox" unique_id=80473753]
+position = Vector2(0, 1)
 shape = SubResource("CapsuleShape2D_uf5tr")
 debug_color = Color(0.9453694, 0.07427911, 0.55502284, 0.41960785)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1838315505]
+position = Vector2(0, 1)
 shape = SubResource("CapsuleShape2D_5vmv2")
 
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=332126038]

@@ -4,17 +4,48 @@ using Godot;
 [GlobalClass]
 public partial class WallClimbing: PlayerState
 {
+    int _climbDirection;
+    Vector2 _currNormal;
 
     [Export]
     private float _pressureForce = 50f;
     public override void Enter()
     {
        Player.Attack();
+
+        _currNormal = Player.ClimbCast.GetCollisionNormal(0);
+
+       //Minus is used, because to go right on the horizontal plane, you must rotate the normal to -90 degs
+        if(CheckNormalIsVertical()){
+            //if the climb is starting on the horizontal direction, take into account player direction
+            if(_currNormal.Y < 0)
+                _climbDirection = Player.LastPositiveDirectionUsed; //If the normal is pointing up, to go right, the normal must be rotated clockwise, in direction of the player
+            else
+                _climbDirection = -Player.LastPositiveDirectionUsed; //If the normal is pointing down, to go right, the normal must be rotated counter clockwise, in opposite direction of the player
+        }
+        else
+            //if the climb is starting on the vertical direction, go up every time
+            _climbDirection = Player.LastPositiveDirectionUsed; //If the player is moving right (direction is 1), he will generate a left pointing horizontal normal
+                                                                //That normal needs to be rotated 90 degs to go up. Same sotry but negative, for left
     }
 
     public override void Exit()
     {
        Player.AttackBufferTimer.Start();
+    }
+
+
+    public bool CheckNormalIsVertical()
+    {
+
+        bool normalIsVertical;
+        //If the X of the normal is less that 0.4 (arbitrary), then the normal is vertical
+        if (Mathf.Abs(_currNormal.X) < 0.4f)
+            normalIsVertical = true;
+        else
+            normalIsVertical = false;
+
+        return normalIsVertical;
     }
 
     public override void Update(double delta)
@@ -24,27 +55,21 @@ public partial class WallClimbing: PlayerState
 
         if (Player.ClimbCast.IsColliding())
         {
-            var normal = Player.ClimbCast.GetCollisionNormal(0);
+            _currNormal = Player.ClimbCast.GetCollisionNormal(0);
 
-            var wallStickPressure   = -normal * _pressureForce; //Keep the player stuck to the wall with pressure
+            var wallStickPressure   = -_currNormal * _pressureForce; //Keep the player stuck to the wall with pressure
 
             Vector2 tangentForce;
-            if (Player.LastPositiveDirectionUsed == 1)
-                tangentForce =  normal.Rotated(Mathf.Pi / 2); //Give the player speed parrallel to the wall
-            else
-                tangentForce =  normal.Rotated(- Mathf.Pi / 2); //Give the player speed parrallel to the wall
+            tangentForce =  _currNormal.Rotated(_climbDirection * Mathf.Pi / 2); //Give the player speed parrallel to the wall
 
-            bool normalIsVertical;
-            //If the X of the normal is less that 0.4 (arbitrary), then the normal is vertical
-            if (Mathf.Abs(normal.X) < 0.4f)
-                normalIsVertical = true;
-            else
-                normalIsVertical = false;
 
-            if (normalIsVertical && Player.IsOnWall())
+
+
+
+            if (CheckNormalIsVertical() && Player.IsOnWall())
                 EmitSignal(PlayerState.SignalName.Transitioned, this, "idle");
 
-            if(!normalIsVertical &&(Player.IsOnFloor() || Player.IsOnCeiling()))
+            if(!CheckNormalIsVertical() &&(Player.IsOnFloor() || Player.IsOnCeiling()))
                 EmitSignal(PlayerState.SignalName.Transitioned, this, "idle");
 
             Player.Velocity = tangentForce * Player.WallTraversingSpeed + wallStickPressure;
