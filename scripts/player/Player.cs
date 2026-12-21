@@ -16,8 +16,13 @@ public partial class Player : CharacterBody2D
     public float DirectionChangeSpeed = 50f;
     [Export]
     public float DashStrength = 800f;
-    [Export]
     public float WallTraversingSpeed = 350f;
+    [Export]
+    public float DefaultWallTraversingSpeed = 350f;
+    [Export]
+    public float MaxWallTraversingSpeed = 500f;
+    [Export]
+    public float WallSpeedIncreaseRate = 25f;
     [Export]
     public float GroundPoundStrength = 800;
     [Export]
@@ -61,6 +66,9 @@ public partial class Player : CharacterBody2D
     private Shape2D _originalCollShape;
     private CircleShape2D _attackCollisionShape;
     private CollisionShape2D _playerCollisionShape;
+
+    [Export]
+    private float DEBUG_MaxWallTraversalSpeed;
 
 
     //TODO: Revamp animations (maybe use a animation tree)
@@ -176,6 +184,11 @@ public partial class Player : CharacterBody2D
 
             GraceTimer.Start();
         }
+
+        if (isAttacking) WallTraversingSpeed += WallSpeedIncreaseRate * (float)delta;
+        else WallTraversingSpeed -= 3 * WallSpeedIncreaseRate * (float)delta;
+
+        WallTraversingSpeed = Mathf.Clamp(WallTraversingSpeed, DefaultWallTraversingSpeed, MaxWallTraversingSpeed);
     }
 
 

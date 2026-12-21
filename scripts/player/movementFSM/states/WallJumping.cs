@@ -1,3 +1,4 @@
+using System.Transactions;
 using Godot;
 
 [GlobalClass]
@@ -5,23 +6,39 @@ public partial class WallJumping: PlayerState
 {//TODO: Change so that you can move after a timer
 
     Timer _wallJumpingTimer;
-    Vector2 _jumpingDirection = new Vector2(0,0);
+    public Vector2 Trajectory;
+    bool extraJumpReady = true;
 
     public override void _Ready()
     {
         _wallJumpingTimer = GetNode<Timer>("WallJumpingTimer");
     }
+
+    public Vector2 CalculateTrajectory()
+    {
+        var wallNormal = Player.ClimbCast.GetCollisionNormal(0);
+        Vector2 velocityDirection = Player.Velocity.Normalized();
+
+        return (velocityDirection + wallNormal).Normalized();
+    }
+
+
     public override void Enter()
     {
-        _wallJumpingTimer.Start();
+        Player.Attack();
 
-        var normal = Player.ClimbCast.GetCollisionNormal(0);
+        //Allowed one extra jump every time the state occurs
+        extraJumpReady = true;
 
-        _jumpingDirection = normal;
+        _wallJumpingTimer.Start();//Avoid resticking to wall instantly
 
-        Player.Velocity = normal * Player.WallJumpStrength;
+        //The jump will have 2 vector components:
+        //The wall normal component, the jump goes away from the wall
+        //The velocity component, the jump will take into consideration the current velocity
+        //The final trajectory will be the normalised sum of the two components
+        Trajectory = CalculateTrajectory();
 
-        Player.MoveAndSlide();
+        Player.Velocity = Trajectory * Player.WallJumpStrength;
     }
 
     public override void Exit()
@@ -36,8 +53,10 @@ public partial class WallJumping: PlayerState
         if(!Player.GroundPoundRay.IsColliding() && Input.IsActionJustPressed("pound"))
             EmitSignal(PlayerState.SignalName.Transitioned, this, "groundpound");
 
-        if(Input.IsActionJustPressed("dash"))
-            EmitSignal(PlayerState.SignalName.Transitioned, this, "dashing");
+        if(Input.IsActionJustPressed("jump") && extraJumpReady){
+            Player.Velocity = Trajectory * Player.WallJumpStrength;
+            extraJumpReady = false;
+        }
 
         if(Player.IsOnFloor() || Player.IsOnWall() || Player.IsOnCeiling())
             EmitSignal(PlayerState.SignalName.Transitioned, this, "moving");

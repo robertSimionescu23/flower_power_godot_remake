@@ -8,6 +8,11 @@ public partial class WallClimbing: PlayerState
     Vector2 _currNormal;
 
     [Export]
+    private bool TangentForceDebug = false;
+
+    private float DEBUG_MaxWallTraversingSpeed = 0f;
+
+    [Export]
     private float _pressureForce = 50f;
     public override void Enter()
     {
@@ -57,14 +62,19 @@ public partial class WallClimbing: PlayerState
         {
             _currNormal = Player.ClimbCast.GetCollisionNormal(0);
 
-            var wallStickPressure   = -_currNormal * _pressureForce; //Keep the player stuck to the wall with pressure
+                                     //Arbitray number - the player can stick to corners and not loose too much speed
+            var stickPressureCoeff = 1.4f * (Player.WallTraversingSpeed / Player.DefaultWallTraversingSpeed); // Increase stick pressure based on player speed
+
+            var wallStickPressure   = -_currNormal * _pressureForce * stickPressureCoeff; //Keep the player stuck to the wall with pressure
 
             Vector2 tangentForce;
             tangentForce =  _currNormal.Rotated(_climbDirection * Mathf.Pi / 2); //Give the player speed parrallel to the wall
 
-
-
-
+            if(TangentForceDebug){ // Debug - check how much speed the player actually has when ignoring the stick force apploed
+                if(Player.WallTraversingSpeed > DEBUG_MaxWallTraversingSpeed){
+                    DEBUG_MaxWallTraversingSpeed = Player.WallTraversingSpeed;
+                    GD.Print(DEBUG_MaxWallTraversingSpeed + " tangent veloctiy - " + Player.Velocity.Project(tangentForce).Length());
+            }}
 
             if (CheckNormalIsVertical() && Player.IsOnWall())
                 EmitSignal(PlayerState.SignalName.Transitioned, this, "idle");
