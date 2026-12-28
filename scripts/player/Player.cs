@@ -16,8 +16,13 @@ public partial class Player : CharacterBody2D
     public float DirectionChangeSpeed = 50f;
     [Export]
     public float DashStrength = 800f;
-    [Export]
     public float WallTraversingSpeed = 350f;
+    [Export]
+    public float DefaultWallTraversingSpeed = 350f;
+    [Export]
+    public float MaxWallTraversingSpeed = 500f;
+    [Export]
+    public float WallSpeedIncreaseRate = 25f;
     [Export]
     public float GroundPoundStrength = 800;
     [Export]
@@ -37,8 +42,7 @@ public partial class Player : CharacterBody2D
     public int LastPositiveDirectionUsed = 1;
 
     public Area2D AttackHitBox;
-    public Area2D VerticalClimbHitBox;
-    public Area2D HorizontalClimbHitBox;
+    public ShapeCast2D ClimbCast;
     public Area2D HurtBox;
 
     public RayCast2D GroundPoundRay;
@@ -57,24 +61,41 @@ public partial class Player : CharacterBody2D
 
     public Vector2 LastCheckPoint;
 
-    private AnimationPlayer HurtEffectPlayer;
+    private AnimationPlayer _hurtEffectPlayer;
+
+    private Shape2D _originalCollShape;
+    private CircleShape2D _attackCollisionShape;
+    private CollisionShape2D _playerCollisionShape;
+
+    [Export]
+    private float DEBUG_MaxWallTraversalSpeed;
+
 
     //TODO: Revamp animations (maybe use a animation tree)
     public override void _Ready(){
         AnimatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
         AnimatedSprite.Play();
-        HurtEffectPlayer = GetNode<AnimationPlayer>("HurtEffectPlayer");
-        HurtEffectPlayer.Play("RESET");
 
-        AttackHitBox      = GetNode<Area2D>("AttackHitBox");
-        GroundPoundRay  = GetNode<RayCast2D>("RayCast2D");
-        KnockBackTimer  = GetNode<Timer>("./Timers/KnockBackTimer");
-        GraceTimer      = GetNode<Timer>("./Timers/GraceTimer");
-        AttackBufferTimer  = GetNode<Timer>("./Timers/AttackBufferTimer");
+        _hurtEffectPlayer = GetNode<AnimationPlayer>("HurtEffectPlayer");
+        _hurtEffectPlayer.Play("RESET");
 
-        HorizontalClimbHitBox   = GetNode<Area2D>("HorizontalClimbHitBox");
-        VerticalClimbHitBox     = GetNode<Area2D>("VerticalClimbHitBox");
+        AttackHitBox        = GetNode<Area2D>("AttackHitBox");
+        GroundPoundRay      = GetNode<RayCast2D>("RayCast2D");
+        KnockBackTimer      = GetNode<Timer>("./Timers/KnockBackTimer");
+        GraceTimer          = GetNode<Timer>("./Timers/GraceTimer");
+        AttackBufferTimer   = GetNode<Timer>("./Timers/AttackBufferTimer");
+
+        ClimbCast     = GetNode<ShapeCast2D>("ClimbCast");
+
         HurtBox                 = GetNode<Area2D>("HurtBox");
+
+        _playerCollisionShape   = GetNode<CollisionShape2D>("CollisionShape2D");
+        _originalCollShape      = _playerCollisionShape.Shape;
+        _attackCollisionShape   = new CircleShape2D
+        {
+            Radius = 10f
+        };
+
 
         MovementFSM = GetNode<PlayerFsm>("PlayerFsm");
 
@@ -106,7 +127,7 @@ public partial class Player : CharacterBody2D
             CurrHealth -= 1;
 
             if(CurrHealth > 0){
-                HurtEffectPlayer.Play("HurtBlink");
+                _hurtEffectPlayer.Play("HurtBlink");
                 isInvincible = true;
                 CanMove      = false;
             }
@@ -163,20 +184,27 @@ public partial class Player : CharacterBody2D
 
             GraceTimer.Start();
         }
+
+        if (isAttacking) WallTraversingSpeed += WallSpeedIncreaseRate * (float)delta;
+        else WallTraversingSpeed -= 3 * WallSpeedIncreaseRate * (float)delta;
+
+        WallTraversingSpeed = Mathf.Clamp(WallTraversingSpeed, DefaultWallTraversingSpeed, MaxWallTraversingSpeed);
     }
 
 
     public void GraceTimerTimeout()
     {
-        HurtEffectPlayer.Play("RESET");
+        _hurtEffectPlayer.Play("RESET");
         isInvincible = false;
     }
 
     public void Attack()
     {
+        _playerCollisionShape.Shape = _attackCollisionShape;
         isAttacking = true;
         AttackHitBox.Visible    = true;
         AttackHitBox.Monitoring = true;
+
 
         AttackBufferTimer.Stop(); //To prevent using the buffer time if the dash started before it ended
     }
@@ -186,6 +214,8 @@ public partial class Player : CharacterBody2D
         isAttacking = false;
         AttackHitBox.Visible    = false;
         AttackHitBox.Monitoring = false;
+
+        _playerCollisionShape.Shape = _originalCollShape;
     }
 
 }

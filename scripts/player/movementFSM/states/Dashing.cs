@@ -44,11 +44,9 @@ public partial class Dashing: PlayerState
             else
                 Player.Velocity =  new Vector2(Player.LastPositiveDirectionUsed * Player.DashStrength, 0);
 
-            if(Player.VerticalClimbHitBox.HasOverlappingBodies())
-                    ChangeState("wallclimbing");
-            else if(Player.HorizontalClimbHitBox.HasOverlappingBodies())
-                    ChangeState("ceillingclimbing");
+            if (Player.ClimbCast.IsColliding()) ChangeState("wallclimbing");
             else if (isColliding) ChangeState("idle");//Stop on hitting a normal wall
+
         }
 
         CanTransitionToState = false;

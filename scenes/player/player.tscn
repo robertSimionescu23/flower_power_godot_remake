@@ -7,23 +7,25 @@
 [ext_resource type="Texture2D" uid="uid://dji87vegepupa" path="res://graphics/player/jump.png" id="3_lvxji"]
 [ext_resource type="Texture2D" uid="uid://dh7akf3ef18r2" path="res://graphics/player/idle.png" id="3_p47bc"]
 [ext_resource type="Script" uid="uid://nsabphpnk0j8" path="res://scripts/player/movementFSM/PlayerFsm.cs" id="6_0owmy"]
-[ext_resource type="Script" uid="uid://duwxlyygf7vwe" path="res://scripts/player/HorizontalsClimbHitBoxs.cs" id="6_myrg7"]
 [ext_resource type="Script" uid="uid://dudnoht825vg4" path="res://scripts/player/movementFSM/states/Idle.cs" id="7_0owmy"]
 [ext_resource type="Script" uid="uid://ctau5codu5u4i" path="res://scripts/player/movementFSM/states/Moving.cs" id="8_qek5x"]
 [ext_resource type="Script" uid="uid://d1rn4p0hkv37u" path="res://scripts/player/movementFSM/states/Jumping.cs" id="9_5gtgg"]
 [ext_resource type="Script" uid="uid://dhpkrl0hy33j5" path="res://scripts/player/movementFSM/states/Falling.cs" id="10_h17s1"]
 [ext_resource type="Script" uid="uid://c4xv1e43f4i2u" path="res://scripts/player/movementFSM/states/Dashing.cs" id="11_je7p5"]
 [ext_resource type="Script" uid="uid://dksrhpfeapwmv" path="res://scripts/player/movementFSM/states/WallClimbing.cs" id="12_fm80t"]
-[ext_resource type="Script" uid="uid://uxt6anpc8wc5" path="res://scripts/player/movementFSM/states/CeillingClimbing.cs" id="13_gx1jg"]
 [ext_resource type="Script" uid="uid://rc5eb2kbj7nk" path="res://scripts/player/movementFSM/states/GroundPound.cs" id="14_ugbui"]
 [ext_resource type="Script" uid="uid://cvuamb7h1kssn" path="res://scripts/player/movementFSM/states/WallJumping.cs" id="15_fcs02"]
 [ext_resource type="Script" uid="uid://bpw2gwfsuf31h" path="res://scripts/player/movementFSM/states/Dead.cs" id="18_uf5tr"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_38sbo"]
-size = Vector2(18, 34)
+[sub_resource type="CircleShape2D" id="CircleShape2D_6v1su"]
+radius = 24.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5vmv2"]
-size = Vector2(16, 32)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_uf5tr"]
+radius = 8.0
+height = 32.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5vmv2"]
+radius = 6.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qek5x"]
 atlas = ExtResource("2_p47bc")
@@ -113,13 +115,7 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_38sbo"]
-radius = 23.42
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pipwu"]
-size = Vector2(25, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wv5fr"]
-size = Vector2(17, 32)
+radius = 24.0
 
 [sub_resource type="Animation" id="Animation_myrg7"]
 resource_name = "HurtBlink"
@@ -163,18 +159,28 @@ _data = {
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1_p47bc")
+WallJumpStrength = 400.0
+WallTraversingSpeed = 400.0
 GroundPoundStrength = 1000.0
+
+[node name="ClimbCast" type="ShapeCast2D" parent="." unique_id=2039988050]
+shape = SubResource("CircleShape2D_6v1su")
+target_position = Vector2(0, 0)
+max_results = 1
+collision_mask = 8
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=1646698112]
 collision_layer = 0
 collision_mask = 52
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="HurtBox" unique_id=80473753]
-shape = SubResource("RectangleShape2D_38sbo")
+position = Vector2(0, 1)
+shape = SubResource("CapsuleShape2D_uf5tr")
 debug_color = Color(0.9453694, 0.07427911, 0.55502284, 0.41960785)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1838315505]
-shape = SubResource("RectangleShape2D_5vmv2")
+position = Vector2(0, 1)
+shape = SubResource("CapsuleShape2D_5vmv2")
 
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=332126038]
 
@@ -226,28 +232,9 @@ monitoring = false
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitBox" unique_id=1314172250]
+position = Vector2(0, 6)
 shape = SubResource("CircleShape2D_38sbo")
-
-[node name="HorizontalClimbHitBox" type="Area2D" parent="." unique_id=1893012929]
-position = Vector2(0, -6)
-collision_layer = 0
-collision_mask = 8
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HorizontalClimbHitBox" unique_id=456720078]
-position = Vector2(-0.5, -18)
-shape = SubResource("RectangleShape2D_pipwu")
-debug_color = Color(0.82003605, 0.0018072134, 0.96759266, 0.41960785)
-
-[node name="VerticalClimbHitBox" type="Area2D" parent="." unique_id=2123102530]
-position = Vector2(0, -6)
-collision_layer = 0
-collision_mask = 8
-script = ExtResource("6_myrg7")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="VerticalClimbHitBox" unique_id=634741784]
-position = Vector2(16.5, 6)
-shape = SubResource("RectangleShape2D_wv5fr")
-debug_color = Color(0.8228059, 0.4009033, 0.0019562263, 0.41960785)
+debug_color = Color(0.5585559, 0.07424391, 0, 0.41960785)
 
 [node name="PlayerFsm" type="Node" parent="." unique_id=1551194206 node_paths=PackedStringArray("PlayerAnimation", "InitialState")]
 script = ExtResource("6_0owmy")
@@ -297,17 +284,21 @@ one_shot = true
 script = ExtResource("12_fm80t")
 metadata/_custom_type_script = "uid://dksrhpfeapwmv"
 
-[node name="CeillingClimbing" type="Node" parent="PlayerFsm" unique_id=2116820543]
-script = ExtResource("13_gx1jg")
-metadata/_custom_type_script = "uid://uxt6anpc8wc5"
-
 [node name="GroundPound" type="Node" parent="PlayerFsm" unique_id=2137892877]
 script = ExtResource("14_ugbui")
 metadata/_custom_type_script = "uid://rc5eb2kbj7nk"
 
+[node name="GroundPoundDisabledTimer" type="Timer" parent="PlayerFsm/GroundPound" unique_id=1035501150]
+wait_time = 0.3
+one_shot = true
+
 [node name="WallJumping" type="Node" parent="PlayerFsm" unique_id=2040113156]
 script = ExtResource("15_fcs02")
 metadata/_custom_type_script = "uid://cvuamb7h1kssn"
+
+[node name="WallJumpingTimer" type="Timer" parent="PlayerFsm/WallJumping" unique_id=1369835257]
+wait_time = 0.1
+one_shot = true
 
 [node name="Dead" type="Node" parent="PlayerFsm" unique_id=676724267]
 script = ExtResource("18_uf5tr")

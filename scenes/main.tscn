@@ -9,7 +9,7 @@
 [node name="Main" type="Node2D" unique_id=1257636000 node_paths=PackedStringArray("HealthBar") groups=["Main"]]
 script = ExtResource("1_sugp2")
 startLevel = ExtResource("2_jyhfs")
-FirstPosition = Vector2(-150, 391)
+FirstPosition = Vector2(-24, 313)
 HealthBar = NodePath("CanvasLayer/HealthBar")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1540875752 node_paths=PackedStringArray("_player")]
