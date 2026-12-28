@@ -533,5 +533,4 @@ sources/1 = SubResource("TileSetAtlasSource_ynd3y")
 sources/2 = SubResource("TileSetAtlasSource_s5113")
 
 [node name="ForeGroundTileMap" type="TileMapLayer" unique_id=2015709508]
-position = Vector2(-1, 0)
 tile_set = SubResource("TileSet_3ou0u")
